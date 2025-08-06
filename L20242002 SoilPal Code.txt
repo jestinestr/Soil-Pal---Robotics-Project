@@ -1,0 +1,46 @@
+#define SOIL_MOISTURE_PIN 4 // Pin analog untuk sensor kelembaban tanah
+#define RED_LED_PIN 5      // Pin untuk LED merah
+#define GREEN_LED_PIN 10     // Pin untuk LED hijau
+
+// Nilai ambang batas kelembaban (atur sesuai kalibrasi)
+#define THRESHOLD 40 
+
+
+void setup() {
+  Serial.begin(115200);        // Memulai komunikasi serial
+  pinMode(SOIL_MOISTURE_PIN, INPUT);  // Pin sensor sebagai input
+  pinMode(RED_LED_PIN, OUTPUT);       // Pin LED merah sebagai output
+  pinMode(GREEN_LED_PIN, OUTPUT);     // Pin LED hijau sebagai output
+}
+
+void loop() {
+  int sensorValue = analogRead(SOIL_MOISTURE_PIN);  // Read the analog value
+  float voltage = sensorValue * (3.3 / 4095.0);  // Convert to voltage (ESP32 ADC is 12-bit)
+
+  // Map the sensor reading to percentage (assuming 0-100% range)
+  // Adjust the min and max values based on your sensor's calibration.
+  int moisturePercent = map(sensorValue, 0, 4095, 0, 100);
+  // Log nilai ke Serial Monitor
+  Serial.print("Raw Value: ");
+  Serial.print(sensorValue);
+  Serial.print(" | Voltage: ");
+  Serial.print(voltage, 2);
+  Serial.print("V | Moisture: ");
+  Serial.print(moisturePercent);
+  Serial.println("%");
+
+  // Logika kontrol LED
+  if (moisturePercent < THRESHOLD) {
+    digitalWrite(RED_LED_PIN, HIGH);   // Nyalakan LED merah
+    digitalWrite(GREEN_LED_PIN, LOW); // Matikan LED hijau
+  } else if (moisturePercent >= THRESHOLD) {
+    digitalWrite(RED_LED_PIN, LOW);   // Matikan LED merah
+    digitalWrite(GREEN_LED_PIN, HIGH); // Nyalakan LED hijau
+  } else {
+    // Kondisi antara, matikan kedua LED
+    digitalWrite(RED_LED_PIN, LOW);
+    digitalWrite(GREEN_LED_PIN, LOW);
+  }
+
+  delay(1000);  // Tunggu 1 detik sebelum pembacaan berikutnya
+}
